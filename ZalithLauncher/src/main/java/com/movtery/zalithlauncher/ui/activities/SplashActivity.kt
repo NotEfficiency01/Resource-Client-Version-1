@@ -15,7 +15,6 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/gpl-3.0.txt>.
  */
-
 package com.movtery.zalithlauncher.ui.activities
 
 import android.annotation.SuppressLint
@@ -68,15 +67,12 @@ import kotlinx.coroutines.withContext
 import java.util.concurrent.atomic.AtomicInteger
 
 private const val TAG = "SplashActivity"
-
 const val EXTRA_IMPORT_ACTION = "EXTRA_IMPORT_ACTION"
 const val EXTRA_IMPORT_URI    = "EXTRA_IMPORT_URI"
 const val EXTRA_IMPORT_TYPE   = "EXTRA_IMPORT_TYPE"
-
 const val IMPORT_TYPE_MODPACK = "modpack"
 const val IMPORT_TYPE_CONTROLS = "controls"
 const val IMPORT_TYPE_UNKNOWN = "unknown"
-
 private const val AGREEMENT_DATA_PATH = "legal/data.json"
 private const val ACCEPTED_AGREEMENT_VERSION_KEY = "acceptedAgreementVersion"
 
@@ -86,9 +82,7 @@ class SplashActivity : BaseAppCompatActivity() {
     private val unpackItems: MutableList<InstallableItem> = ArrayList()
     private val finishedTaskCount = AtomicInteger(0)
     private var unpackJob: Job? = null
-
     private var pendingImportIntent: Intent? = null
-
     private val backStackViewModel: SplashBackStackViewModel by viewModels()
     private val _availableAgreement = MutableStateFlow<AvailableAgreement?>(null)
     private val availableAgreement = _availableAgreement.asStateFlow()
@@ -131,9 +125,7 @@ class SplashActivity : BaseAppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
-
         initUnpackItems()
-
         setContent {
             ZalithLauncherTheme {
                 Surface(
@@ -156,22 +148,18 @@ class SplashActivity : BaseAppCompatActivity() {
                 }
             }
         }
-
         lifecycleScope.launch(Dispatchers.Main) {
             switchScreen(SplashOperation.Loading)
-
             // 检查安装包架构与设备不匹配
             if (!Architecture.isBuildArchCompatible(BuildKeys.BUILD_ARCH, Architecture.getDeviceArchitecture())) {
                 switchScreen(SplashOperation.ArchMismatch)
                 return@launch
             }
-
             withContext(Dispatchers.IO) {
                 checkAllTask()
                 val agreement = loadAvailableAgreement()
                 _availableAgreement.update { agreement }
             }
-
             // 检查协议同意情况
             val acceptedAgreementVersion = launcherMMKV().getString(ACCEPTED_AGREEMENT_VERSION_KEY, null)
             if (requiresAgreementConsent()) {
@@ -189,7 +177,6 @@ class SplashActivity : BaseAppCompatActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-
         //若依赖未完成，暂存外部导入，待依赖完成后处理
         if (!areAllTasksFinished()) {
             if (isImportIntent(intent) && !isLauncherIntent(intent)) {
@@ -198,7 +185,6 @@ class SplashActivity : BaseAppCompatActivity() {
             }
             return
         }
-
         if (isImportIntent(intent) && !isLauncherIntent(intent)) {
             handleImportIntent(intent)
             finish()
@@ -243,7 +229,6 @@ class SplashActivity : BaseAppCompatActivity() {
         listAssetsPath("runtimes").forEach { filePath ->
             Logger.info(TAG, "The launcher contains the runtime environment: $filePath")
         }
-
         unpackItems.forEach { item ->
             val state = item.task.checkState()
             item.updateState(state)
@@ -264,7 +249,6 @@ class SplashActivity : BaseAppCompatActivity() {
                     val childFiles = runCatching {
                         assets.list(childPath)?.takeIf { it.isNotEmpty() }
                     }.getOrNull()
-
                     if (childFiles != null) {
                         addAll(listAssetsPath(childPath))
                     } else {
@@ -280,7 +264,6 @@ class SplashActivity : BaseAppCompatActivity() {
     private fun startAllTask() {
         if (unpackJob?.isActive == true) return
         switchScreen(SplashOperation.Unpacking)
-
         unpackJob = lifecycleScope.launch {
             val jobs = unpackItems
                 .filter {
@@ -321,7 +304,6 @@ class SplashActivity : BaseAppCompatActivity() {
         val import = pendingImportIntent
             ?.takeIf { isImportIntent(it) && !isLauncherIntent(it) }
             ?: intent.takeIf { isImportIntent(it) && !isLauncherIntent(it) }
-
         if (import != null && handleImportIntent(import)) {
             finish()
         } else {
@@ -332,9 +314,7 @@ class SplashActivity : BaseAppCompatActivity() {
     private fun checkTasksToMain() {
         fun run(): Boolean {
             if (!areAllTasksFinished()) return false
-
             Logger.info(TAG, "All content that needs to be extracted is already the latest version!")
-
             if (isImportIntent(intent) && !isLauncherIntent(intent)) {
                 val success = handleImportIntent(intent)
                 if (success) {
@@ -342,11 +322,9 @@ class SplashActivity : BaseAppCompatActivity() {
                     return true
                 }
             }
-
             swapToMain()
             return true
         }
-
         val screen = if (run()) {
             SplashOperation.Loading
         } else {
@@ -356,18 +334,15 @@ class SplashActivity : BaseAppCompatActivity() {
     }
 
     private fun swapToMain() {
-        val forward = Intent(this, MainActivity::class.java).apply {
+        val forward = Intent(this, ResourceClientActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
         }
         startActivity(forward)
         finish()
     }
 
-
-
     private fun handleImportIntent(source: Intent): Boolean {
         if (!isImportIntent(source)) return false
-
         val uri: Uri? = when (source.action) {
             Intent.ACTION_SEND -> {
                 source.clipData?.getItemAt(0)?.uri
@@ -376,7 +351,6 @@ class SplashActivity : BaseAppCompatActivity() {
             Intent.ACTION_VIEW -> source.data
             else -> null
         }
-
         if (uri == null) {
             Logger.warning(TAG, "No valid import Uri found")
             return false
@@ -388,16 +362,13 @@ class SplashActivity : BaseAppCompatActivity() {
                 Logger.warning(TAG, "No persistable permission granted for $uri")
             }
         }
-
         val forward = Intent(this, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or
                     Intent.FLAG_ACTIVITY_SINGLE_TOP
-
             putExtra(EXTRA_IMPORT_ACTION, source.action)
             putExtra(EXTRA_IMPORT_URI, uri)
             putExtra(EXTRA_IMPORT_TYPE, resolveImportType(source))
         }
-
         startActivity(forward)
         return true
     }
@@ -426,3 +397,4 @@ class SplashActivity : BaseAppCompatActivity() {
         return finishedTaskCount.get() >= unpackItems.size
     }
 }
+  
