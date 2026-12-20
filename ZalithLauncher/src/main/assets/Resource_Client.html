@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#100f18">
+<title>Resource Client</title>
+<style>
+:root{color-scheme:dark;--bg:#100f18;--panel:#1b1927;--line:#393448;--text:#f5f2ff;--muted:#aaa4bd;--accent:#b59aff;--accent2:#7653c8;--online:#69d69b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--text)}
+button,a,input,select{-webkit-tap-highlight-color:transparent;font-family:inherit}
+#screen{position:fixed;inset:0;width:100vw;height:100dvh;overflow:hidden;background:radial-gradient(ellipse at 52% 32%,#302641 0,#171421 48%,#100f18 100%)}
+.app{width:100%;height:100%;padding:clamp(9px,1.5vw,18px);display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(8px,1.2vw,14px);overflow:hidden}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+.brand{display:flex;align-items:center;gap:9px;font-weight:850;letter-spacing:.3px;font-size:clamp(15px,1.8vw,23px);white-space:nowrap;cursor:pointer;background:none;border:0;color:var(--text);padding:0}
+.logo{width:clamp(29px,3vw,36px);height:clamp(29px,3vw,36px);border-radius:10px;background:linear-gradient(135deg,#b49aff,#7653c8);display:grid;place-items:center;color:#171222;font-weight:1000}
+.topright{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:clamp(9px,1vw,12px);white-space:nowrap}
+.pill{background:#211e2e;border:1px solid var(--line);border-radius:99px;padding:7px 10px;color:var(--text);font-size:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.pill:active{filter:brightness(.92)}
+.avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#d7c4ff,#7656aa);border:2px solid #62517c;flex:none;color:#171222;font-weight:900;font-size:12px;display:grid;place-items:center;cursor:pointer}
+.main{display:grid;grid-template-columns:minmax(0,.88fr) minmax(0,1.35fr) minmax(0,.78fr);gap:clamp(8px,1.3vw,16px);min-height:0;min-width:0}
+.categories{display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:clamp(7px,1vw,12px);min-height:0;min-width:0}
+.tile{position:relative;overflow:hidden;border:1px solid #49405d;border-radius:clamp(12px,1.6vw,18px);background:radial-gradient(circle at 75% 28%,#4b3975,#211d2e 65%,#120f1c);min-height:0;min-width:0;display:flex;align-items:flex-end;text-align:left;color:white;cursor:pointer;isolation:isolate;padding:0;width:100%}
+.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:-2}
+.tile:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(10,8,16,.92),rgba(10,8,16,.08) 78%);z-index:-1}
+.label{padding:clamp(8px,1.2vw,15px);width:100%;min-width:0}
+.label strong{display:block;font-size:clamp(13px,1.5vw,19px);line-height:1.15}
+.label small{display:block;color:#d4cde2;font-size:clamp(9px,.95vw,11px);margin-top:3px}
+.center{border:1px solid var(--line);border-radius:clamp(13px,1.7vw,20px);background:linear-gradient(160deg,rgba(61,48,82,.72),rgba(24,21,34,.88));position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;min-height:0;min-width:0}
+.center-art{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;opacity:.94}
+.center-art img{width:100%;height:100%;object-fit:contain;object-position:center center;filter:drop-shadow(0 10px 20px #090711)}
+.center-top{position:relative;z-index:1;display:flex;justify-content:space-between;gap:5px;padding:clamp(8px,1.2vw,14px)}
+.tag{font-size:clamp(8px,.9vw,11px);color:#e4d9ff;background:#292238df;border:1px solid #504365;border-radius:99px;padding:6px 9px;white-space:nowrap}
+.center-bottom{position:relative;z-index:1;padding:clamp(10px,1.4vw,18px);background:linear-gradient(0deg,#15121fee,transparent)}
+.center-bottom h1{font-size:clamp(19px,2.6vw,34px);margin:0 0 4px;line-height:1.1}
+.center-bottom p{font-size:clamp(9px,1vw,12px);color:var(--muted);margin:0}
+.side{display:flex;flex-direction:column;gap:clamp(7px,1vw,12px);min-height:0;min-width:0;overflow:hidden}
+.panel{border:1px solid var(--line);background:#1b1927e8;border-radius:14px;padding:clamp(9px,1.2vw,14px);min-width:0;text-align:left;color:var(--text);cursor:pointer;width:100%}
+.panel h3{font-size:clamp(11px,1.2vw,14px);margin:0 0 8px}
+.friend{display:flex;align-items:center;gap:8px;margin:7px 0;color:#d9d4e5;font-size:clamp(9px,1vw,12px);white-space:nowrap}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--online);flex:none}
+.discord{display:flex;align-items:center;gap:9px}
+.discord-icon{width:clamp(32px,4vw,44px);height:clamp(32px,4vw,44px);border-radius:10px;background:#5865f2;display:grid;place-items:center;flex:none;color:#fff}
+.discord p{font-size:clamp(8px,.9vw,11px);color:var(--muted);margin:3px 0 0}
+.bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:14px;background:#1b1927;padding:8px 11px;min-width:0}
+.instance{display:flex;align-items:center;gap:9px;min-width:0;background:none;border:0;color:var(--text);text-align:left;cursor:pointer;padding:0;flex:1}
+.grass{width:31px;height:31px;border-radius:8px;background:linear-gradient(135deg,#7fbd52 0 35%,#865b3b 36%);border:1px solid #a4c67b;flex:none}
+.instance b{font-size:clamp(10px,1.1vw,13px);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.instance small{color:var(--muted);font-size:clamp(8px,.85vw,10px);white-space:nowrap;display:block}
+.actions{display:flex;align-items:center;gap:8px;flex:none}
+.btn-sec{border:1px solid #49405d;border-radius:10px;background:#211e2e;color:#e4d9ff;font-weight:700;padding:10px 14px;font-size:clamp(10px,1.1vw,13px);cursor:pointer;white-space:nowrap}
+.play{border:0;border-radius:10px;background:linear-gradient(135deg,#b59aff,#8965df);color:#171020;font-weight:900;padding:10px clamp(18px,3vw,28px);font-size:clamp(11px,1.2vw,14px);cursor:pointer;white-space:nowrap}
+.play:active,.btn-sec:active,.panel:active,.tile:active{filter:brightness(.92)}
+.modal-bg{position:fixed;inset:0;z-index:50;background:rgba(8,6,14,.78);display:none;align-items:center;justify-content:center;padding:16px}
+.modal-bg.open{display:flex}
+.modal{width:min(540px,100%);max-height:88dvh;overflow:auto;background:#1b1927;border:1px solid #49405d;border-radius:18px;padding:18px;color:var(--text)}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px}
+.modal-head h2{margin:0;font-size:18px}
+.close{border:1px solid var(--line);background:#211e2e;color:var(--muted);border-radius:9px;width:32px;height:32px;cursor:pointer;font-size:16px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card{border:1px solid var(--line);background:#211e2e;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.card strong{font-size:14px}
+.card small{color:var(--muted);font-size:11px;line-height:1.4}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #2b2638;font-size:13px}
+.row:last-child{border-bottom:0}
+.field{width:100%;background:#13111d;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:9px 11px;font-size:13px;margin-top:5px}
+.toast{position:fixed;bottom:72px;left:50%;transform:translateX(-50%);z-index:80;background:#211e2e;border:1px solid #b59aff;color:#f5f2ff;padding:8px 14px;border-radius:99px;font-size:12px;display:none;white-space:nowrap}
+.toast.show{display:block}
+@media (max-height:480px){
+ .app{padding:8px;gap:7px}.main{gap:8px}.categories{gap:7px}.panel{padding:8px}.friend{margin:5px 0}.bottom{padding:6px 9px}.grass{width:27px;height:27px}
+}
+@media (max-width:650px){
+ .main{grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr)}.side{display:none}.grid2{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div id="screen">
+  <div class="app">
+    <header class="top">
+      <button class="brand" type="button" onclick="closeModal()"><span class="logo">R</span> RESOURCE CLIENT</button>
+      <div class="topright">
+        <button class="pill" type="button" onclick="openPanel('shop')">◈ <span id="coinsCount">250</span> Coins</button>
+        <button class="pill" type="button" onclick="openPanel('shop')">✦ <span id="shardsCount">40</span> Shards</button>
+        <button class="avatar" type="button" title="Profile" onclick="openPanel('skin')" id="avatarBtn">L</button>
+        <button class="pill" type="button" title="Settings" onclick="openPanel('settings')">⚙</button>
+      </div>
+    </header>
+
+    <main class="main">
+      <nav class="categories" aria-label="Categories">
+        <button class="tile" type="button" onclick="openPanel('shop')">
+          <img src="https://www.millida.net/launcher-app/v2/lobby-purple-en.webp" alt="Shop artwork" style="object-position:17% 45%" onerror="this.style.display='none'">
+          <span class="label"><strong>Shop</strong><small>Browse cosmetics and items</small></span>
+        </button>
+        <button class="tile" type="button" onclick="openPanel('skin')">
+          <img src="https://www.millida.net/hub/launcher-render.webp" alt="Skin artwork" style="object-position:50% 50%" onerror="this.style.display='none'">
+          <span class="label"><strong>My Skin</strong><small>Manage your character</small></span>
+        </button>
+        <button class="tile" type="button" onclick="openPanel('friends')">
+          <img src="https://www.millida.net/launcher-app/v2/friends-en.webp" alt="Friends artwork" style="object-position:50% 50%" onerror="this.style.display='none'">
+          <span class="label"><strong>Friends</strong><small>See who's online</small></span>
+        </button>
+      </nav>
+
+      <section class="center">
+        <div class="center-art">
+          <img src="https://www.millida.net/hub/launcher-render.webp" alt="Minecraft character" onerror="this.style.display='none'">
+        </div>
+        <div class="center-top">
+          <span class="tag">JAVA EDITION</span>
+          <span class="tag" id="profileTag">LOCAL PROFILE</span>
+        </div>
+        <div class="center-bottom">
+          <h1>Ready to play?</h1>
+          <p>Your Minecraft setup, all in one place.</p>
+        </div>
+      </section>
+
+      <aside class="side">
+        <button class="panel" type="button" onclick="openPanel('friends')">
+          <h3>Online friends · <span id="onlineCount">2</span></h3>
+          <div id="sideFriends"></div>
+          <div class="friend" style="color:#b59aff;margin-bottom:0">+ View all friends</div>
+        </button>
+
+        <button class="panel discord" type="button" onclick="openPanel('community')">
+          <div class="discord-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.292a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+          </div>
+          <div><h3 style="margin:0">Community</h3><p>Join the Resource Client Discord</p></div>
+        </button>
+
+        <button class="panel" type="button" onclick="openPanel('setup')">
+          <h3>Quick setup</h3>
+          <div class="friend">Version <b style="margin-left:auto" id="sideVersion">1.21.4</b></div>
+          <div class="friend">Loader <b style="margin-left:auto" id="sideLoader">Fabric</b></div>
+          <div class="friend" style="margin-bottom:0">Runtime <b style="margin-left:auto" id="sideRuntime">Java 21</b></div>
+        </button>
+      </aside>
+    </main>
+
+    <footer class="bottom">
+      <button class="instance" type="button" onclick="openPanel('setup')">
+        <span class="grass"></span>
+        <span>
+          <b id="instName">My Minecraft Instance</b>
+          <small id="instMeta">Fabric · 1.21.4 · Java 21</small>
+        </span>
+      </button>
+      <div class="actions">
+        <button class="btn-sec" type="button" onclick="openEngine()">Engine</button>
+        <button class="play" type="button" onclick="openEngine()">▶ PLAY</button>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="modalTitle">Panel</h2>
+      <button class="close" type="button" onclick="closeModal()">✕</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY = 'resource-client-apk-v1';
+const SHOP = [
+  {id:'cape-amethyst',name:'Amethyst Cloak',price:90,cur:'coins',desc:'Deep twilight fabric with crystal seams.'},
+  {id:'wings-dusk',name:'Duskfall Wings',price:160,cur:'coins',desc:'Violet-tipped wings with lavender sheen.'},
+  {id:'hat-crown',name:'Rune Crown',price:15,cur:'shards',desc:'Carved brass circlet with quartz core.'},
+  {id:'aura-ender',name:'Ender Drift',price:22,cur:'shards',desc:'Soft violet particle aura.'}
+];
+const DEFAULTS = {
+  player:'Local Player',
+  coins:250,
+  shards:40,
+  owned:['cape-amethyst'],
+  equipped:['cape-amethyst'],
+  version:'1.21.4',
+  loader:'Fabric',
+  runtime:'Java 21',
+  instanceName:'My Minecraft Instance',
+  friends:[
+    {name:'PixelCrafter',online:true},
+    {name:'EnderNova',online:true},
+    {name:'RedstoneKev',online:false}
+  ]
+};
+let state = Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem(KEY) || '{}'));
+function save(){ localStorage.setItem(KEY, JSON.stringify(state)); render(); }
+function toast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.classList.add('show');
+  clearTimeout(window._tt);
+  window._tt=setTimeout(()=>el.classList.remove('show'),2400);
+}
+function openEngine(){
+  if (window.AndroidBridge && window.AndroidBridge.openEngine) {
+    window.AndroidBridge.openEngine();
+  } else {
+    toast('Install the Resource Client APK to launch the native Minecraft engine.');
+  }
+}
+function render(){
+  document.getElementById('coinsCount').textContent = state.coins;
+  document.getElementById('shardsCount').textContent = state.shards;
+  document.getElementById('avatarBtn').textContent = (state.player || 'L').slice(0,1).toUpperCase();
+  document.getElementById('profileTag').textContent = (state.player || 'LOCAL').toUpperCase();
+  document.getElementById('sideVersion').textContent = state.version;
+  document.getElementById('sideLoader').textContent = state.loader;
+  document.getElementById('sideRuntime').textContent = state.runtime;
+  document.getElementById('instName').textContent = state.instanceName;
+  document.getElementById('instMeta').textContent = state.loader+' · '+state.version+' · '+state.runtime;
+  const online = state.friends.filter(f=>f.online);
+  document.getElementById('onlineCount').textContent = online.length;
+  document.getElementById('sideFriends').innerHTML = online.slice(0,2).map(f=>'<div class="friend"><span class="dot"></span>'+f.name+'</div>').join('') || '<div class="friend" style="color:#8d879d">No one online</div>';
+}
+function closeModal(){ document.getElementById('modalBg').classList.remove('open'); }
+function openPanel(name){
+  const title=document.getElementById('modalTitle');
+  const body=document.getElementById('modalBody');
+  if(name==='shop'){
+    title.textContent='Cosmetics Shop';
+    body.innerHTML='<div class="grid2">'+SHOP.map(i=>{
+      const owned=state.owned.includes(i.id);
+      const eq=state.equipped.includes(i.id);
+      return '<div class="card"><strong>'+i.name+'</strong><small>'+i.desc+'</small>'+
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto">'+
+        '<small>'+(owned?'Owned':(i.cur==='coins'?'◈ ':'✦ ')+i.price+' '+(i.cur==='coins'?'Coins':'Shards'))+'</small>'+
+        '<button class="play" style="padding:7px 12px;font-size:11px" onclick="'+(owned?'toggleItem':'buyItem')+'(\''+i.id+'\')">'+(owned?(eq?'Equipped':'Equip'):'Buy')+'</button></div></div>';
+    }).join('')+'</div>';
+  } else if(name==='skin'){
+    title.textContent='My Skin & Profile';
+    body.innerHTML='<label><small style="color:#aaa4bd">Username</small><input id="pName" class="field" value="'+state.player.replace(/"/g,'&quot;')+'"></label>'+
+      '<div style="display:flex;gap:8px;margin-top:12px">'+
+      '<button class="play" onclick="state.player=document.getElementById(\'pName\').value.trim()||\'Local Player\';save();closeModal();toast(\'Profile saved!\')">Save Name</button>'+
+      '<button class="btn-sec" onclick="openEngine()">Open Engine Accounts</button></div>';
+  } else if(name==='friends'){
+    title.textContent='Friends';
+    body.innerHTML='<div style="display:flex;gap:8px;margin-bottom:10px"><input id="fInput" class="field" style="margin:0" placeholder="Add friend username..."><button class="play" onclick="addFriend()">Add</button></div>'+
+      state.friends.map((f,i)=>'<div class="row"><span>'+(f.online?'<span class="dot" style="display:inline-block;margin-right:8px"></span>':'')+f.name+'</span><button class="btn-sec" style="padding:5px 10px;font-size:11px" onclick="state.friends.splice('+i+',1);save();openPanel(\'friends\')">Remove</button></div>').join('');
+  } else if(name==='setup'){
+    title.textContent='Quick Setup';
+    body.innerHTML='<label><small style="color:#aaa4bd">Instance Name</small><input id="sName" class="field" value="'+state.instanceName.replace(/"/g,'&quot;')+'"></label>'+
+      '<div class="grid2" style="margin-top:10px">'+
+      '<label><small style="color:#aaa4bd">Version</small><select id="sVer" class="field"><option>1.21.4</option><option>1.21.1</option><option>1.20.4</option><option>1.19.4</option><option>1.8.9</option></select></label>'+
+      '<label><small style="color:#aaa4bd">Loader</small><select id="sLoad" class="field"><option>Fabric</option><option>Vanilla</option><option>OptiFine</option><option>Forge</option><option>NeoForge</option></select></label></div>'+
+      '<div style="display:flex;gap:8px;margin-top:14px">'+
+      '<button class="play" onclick="saveSetup()">Save</button>'+
+      '<button class="btn-sec" onclick="openEngine()">Manage Mods & Play in Engine</button></div>';
+    document.getElementById('sVer').value=state.version;
+    document.getElementById('sLoad').value=state.loader;
+  } else if(name==='community'){
+    title.textContent='Community';
+    body.innerHTML='<p style="font-size:13px;color:#d4cde2;line-height:1.5">Join the Resource Client Discord to share mods, shaders, texture packs, and skins.</p>'+
+      '<div class="row"><code>https://discord.gg/resource-client</code></div>';
+  } else if(name==='settings'){
+    title.textContent='Settings';
+    body.innerHTML='<div style="display:flex;flex-direction:column;gap:10px">'+
+      '<button class="play" onclick="openEngine()">Open Native Minecraft Engine (Zalith)</button>'+
+      '<button class="btn-sec" onclick="localStorage.removeItem(KEY);state=Object.assign({},DEFAULTS);render();closeModal();toast(\'Reset local settings\')">Reset Local Data</button></div>';
+  }
+  document.getElementById('modalBg').classList.add('open');
+}
+function buyItem(id){
+  const item=SHOP.find(x=>x.id===id);
+  if(!item)return;
+  if(state[item.cur]<item.price){toast('Not enough '+item.cur);return;}
+  state[item.cur]-=item.price;
+  state.owned.push(id);
+  state.equipped.push(id);
+  save(); openPanel('shop'); toast('Purchased '+item.name+'!');
+}
+function toggleItem(id){
+  if(state.equipped.includes(id)) state.equipped=state.equipped.filter(x=>x!==id);
+  else state.equipped.push(id);
+  save(); openPanel('shop');
+}
+function addFriend(){
+  const inp=document.getElementById('fInput');
+  const v=(inp.value||'').trim();
+  if(v.length<2)return;
+  state.friends.unshift({name:v,online:true});
+  save(); openPanel('friends'); toast('Added '+v);
+}
+function saveSetup(){
+  state.instanceName=document.getElementById('sName').value.trim()||'My Minecraft Instance';
+  state.version=document.getElementById('sVer').value;
+  state.loader=document.getElementById('sLoad').value;
+  state.runtime=state.version.startsWith('1.21')?'Java 21':(state.version.startsWith('1.8')?'Java 8':'Java 17');
+  save(); closeModal(); toast('Saved instance setup!');
+}
+render();
+</script>
+</body>
+</html>
