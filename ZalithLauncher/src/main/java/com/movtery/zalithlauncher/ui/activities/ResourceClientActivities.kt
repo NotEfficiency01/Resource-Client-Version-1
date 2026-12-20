@@ -41,7 +41,7 @@ class ResourceClientActivity : AppCompatActivity() {
             }
             webViewClient = WebViewClient()
             addJavascriptInterface(AndroidBridge(), "AndroidBridge")
-            loadUrl("file:///android_asset/resource_client.html")
+            loadUrl("file:///android_asset/Resource_Client.html")
         }
 
         setContentView(webView)
