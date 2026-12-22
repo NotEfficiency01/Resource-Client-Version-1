@@ -363,19 +363,6 @@ fun AccountItem(
                 )
             }
             Row {
-                //刷新
-                IconButton(
-                    onClick = onRefreshClick,
-                    enabled = account.accountType != AccountType.LOCAL.tag
-                ) {
-                    Icon(
-                        modifier = Modifier.size(24.dp),
-                        painter = painterResource(R.drawable.ic_refresh),
-                        contentDescription = stringResource(R.string.generic_refresh)
-                    )
-                }
-
-                //更多操作
                 var menuExpanded by remember { mutableStateOf(false) }
                 Box {
                     IconButton(onClick = { menuExpanded = true }) {
@@ -391,7 +378,7 @@ fun AccountItem(
                         shape = MaterialTheme.shapes.large,
                     ) {
                         DropdownMenuItem(
-                            text = { Text(stringResource(R.string.account_wardrobe)) },
+                            text = { Text("Skin") },
                             leadingIcon = {
                                 Icon(
                                     painter = painterResource(R.drawable.ic_checkroom),
@@ -402,19 +389,6 @@ fun AccountItem(
                             onClick = {
                                 menuExpanded = false
                                 openChangeSkinDialog()
-                            }
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.account_local_uuid_copy)) },
-                            leadingIcon = {
-                                Icon(
-                                    painter = painterResource(R.drawable.ic_copy_all_outlined),
-                                    contentDescription = null
-                                )
-                            },
-                            onClick = {
-                                menuExpanded = false
-                                onCopyUUID()
                             }
                         )
                         DropdownMenuItem(
