@@ -222,7 +222,9 @@ fun LauncherScreen(
                             onLaunchGame(version)
                         },
                         onQuickPlayServer = onQuickPlayServer,
-                        onOpenVersionSettings = navigateToVersions
+                        onOpenVersionSettings = navigateToVersions, openFileManager = openFileManager,
+                        toDownloadScreen = toDownloadScreen,
+                        toSettingsScreen = toSettingsScreen
                     )
                 }
 
