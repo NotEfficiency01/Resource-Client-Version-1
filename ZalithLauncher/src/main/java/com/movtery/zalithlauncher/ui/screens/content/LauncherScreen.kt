@@ -133,7 +133,9 @@ fun LauncherScreen(
     onLaunchGame: (Version?) -> Unit,
     onQuickPlayServer: (Version?, String) -> Unit,
     onOpenLink: (String) -> Unit,
-    startGuideOnce: (GuideKeys.Keys) -> Unit,
+    startGuideOnce: (GuideKeys.Keys) -> Unit, openFileManager: () -> Unit,
+    toDownloadScreen: () -> Unit,
+    toSettingsScreen: () -> Unit,
 ) {
     LaunchedEffect(Unit) {
         //发起新手引导
