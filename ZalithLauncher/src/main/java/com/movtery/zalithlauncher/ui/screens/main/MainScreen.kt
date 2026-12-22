@@ -205,7 +205,7 @@ fun MainScreen(
                 openFileManager = {
                     eventViewModel.sendEvent(
                         EventViewModel.Event.OpenFileManager(
-                            rootPath = PathManager.DIR_FILES_EXTERNAL.absolutePath
+                            rootPath = java.io.File(PathManager.DIR_FILES_EXTERNAL, ".minecraft/versions").apply { mkdirs() }.absolutePath
                         )
                     )
                 },
@@ -549,7 +549,7 @@ private fun NavigationUI(
                         openFileManager = {
                             eventViewModel.sendEvent(
                                 EventViewModel.Event.OpenFileManager(
-                                    rootPath = PathManager.DIR_FILES_EXTERNAL.absolutePath
+                                    rootPath = java.io.File(PathManager.DIR_FILES_EXTERNAL, ".minecraft/versions").apply { mkdirs() }.absolutePath
                                 )
                             )
                         },
