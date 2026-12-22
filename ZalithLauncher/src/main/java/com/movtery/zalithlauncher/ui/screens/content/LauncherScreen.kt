@@ -356,10 +356,10 @@ private fun QuickMenuCard(
         }
     }
 }
-@Composable
+@
 private fun ContentMenu(
     isVisible: Boolean,
-    onLaunchGame: (Version) -> Unit,
+    onLaunchGameComposable: (Version) -> Unit,
     onQuickPlayServer: (Version?, String) -> Unit,
     onOpenVersionSettings: (Version) -> Unit,
     modifier: Modifier = Modifier,
@@ -385,7 +385,7 @@ private fun ContentMenu(
 @Composable
 private fun AccountAvatarRow(
     modifier: Modifier = Modifier,
-    avatarSize: Dp = 48.dp,
+    : Dp = 48.dp,
     placeholderSize: Dp = 40.dp,
     textSpacer: Dp = 4.dp,
     refreshKey: Any? = null,
