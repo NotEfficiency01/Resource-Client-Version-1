@@ -356,36 +356,11 @@ private fun QuickMenuCard(
         }
     }
 }
-@
-private fun ContentMenu(
-    isVisible: Boolean,
-    onLaunchGameComposable: (Version) -> Unit,
-    onQuickPlayServer: (Version?, String) -> Unit,
-    onOpenVersionSettings: (Version) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val ctx = rememberAnimatedContext(isVisible = isVisible)
-    val gridState = rememberCardGridState()
-
-    CompositionLocalProvider(
-        LocalHomeCardLauncher provides onLaunchGame,
-        LocalHomeCardVersionSettings provides onOpenVersionSettings,
-        LocalServerCardQuickPlay provides onQuickPlayServer
-    ) {
-        HomeGrid(
-            state = gridState,
-            isVisible = isVisible,
-            modifier = modifier
-                .fillMaxSize()
-                .animated(ctx)
-        )
-    }
-}
 
 @Composable
 private fun AccountAvatarRow(
     modifier: Modifier = Modifier,
-    : Dp = 48.dp,
+    avatarSize: Dp = 48.dp,
     placeholderSize: Dp = 40.dp,
     textSpacer: Dp = 4.dp,
     refreshKey: Any? = null,
