@@ -96,8 +96,6 @@ private val controlTabs = listOf(
     IconTab(R.drawable.ic_dashboard_filled),
     //虚拟鼠标设置
     IconTab(R.drawable.ic_mouse_filled, iconSize = 16.dp),
-    //手柄设置
-    IconTab(R.drawable.ic_sports_esports_filled),
     //手势控制设置
     IconTab(R.drawable.ic_touch_app_filled),
     //陀螺仪设置
@@ -177,12 +175,8 @@ fun GameMenuSubscreen(
                             )
                         }
                         1 -> ControlMouse(modifier = Modifier.fillMaxSize())
-                        2 -> ControlGamepad(
-                            modifier = Modifier.fillMaxSize(),
-                            gamepadViewModel = gamepadViewModel
-                        )
-                        3 -> ControlGesture(modifier = Modifier.fillMaxSize())
-                        4 -> ControlGyroscope(modifier = Modifier.fillMaxSize())
+                        2 -> ControlGesture(modifier = Modifier.fillMaxSize())
+                        3 -> ControlGyroscope(modifier = Modifier.fillMaxSize())
                     }
                 }
             }
@@ -255,30 +249,6 @@ private fun GameActionContent(
             Spacer(modifier = Modifier.height(8.dp))
         }
 
-        //如果开启多人联机，则展示这个按钮
-        if (enableTerracotta) {
-            //打开联机菜单
-            item {
-                MenuTextButton(
-                    modifier = Modifier.fillMaxWidth(),
-                    text = stringResource(R.string.terracotta_menu),
-                    onClick = onOpenTerracottaMenu,
-                    color = color,
-                    contentColor = contentColor,
-                )
-            }
-        }
-
-        //NoteWeaver 播放器
-        item {
-            MenuTextButton(
-                modifier = Modifier.fillMaxWidth(),
-                text = "NoteWeaver",
-                onClick = onOpenNoteWeaver,
-                color = color,
-                contentColor = contentColor,
-            )
-        }
 
         item {
             Spacer(modifier = Modifier.height(8.dp))
@@ -360,17 +330,6 @@ private fun GameActionContent(
                 color = color,
                 contentColor = contentColor,
                 enabled = GameUiSettings.showMenuBall.state
-            )
-        }
-        //请求最高刷新率
-        item {
-            MenuSwitchButton(
-                modifier = Modifier.fillMaxWidth(),
-                text = stringResource(R.string.settings_renderer_max_refresh_rate_title),
-                switch = RendererSettings.requestMaxRefreshRate.state,
-                onSwitch = { RendererSettings.requestMaxRefreshRate.save(it) },
-                color = color,
-                contentColor = contentColor,
             )
         }
 
@@ -530,46 +489,6 @@ private fun ControlOverview(
         contentPadding = PaddingValues(all = 8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        //切换输入法
-        item {
-            MenuTextButton(
-                modifier = Modifier.fillMaxWidth(),
-                text = stringResource(R.string.game_menu_option_input_method),
-                onClick = {
-                    onInputMethod()
-                    closeScreen()
-                },
-                color = color,
-                contentColor = contentColor,
-            )
-        }
-        //自动唤起输入法（SDL）
-        item {
-            MenuSwitchButton(
-                modifier = Modifier.fillMaxWidth(),
-                text = stringResource(R.string.game_menu_option_auto_show_ime),
-                switch = ControlSettings.sdlAutoShowIme.state,
-                onSwitch = { ControlSettings.sdlAutoShowIme.save(it) },
-                enabled = sdlEnabled,
-                color = color,
-                contentColor = contentColor,
-            )
-        }
-        //输入时默认弹出放大镜
-        item {
-            MenuSwitchButton(
-                modifier = Modifier.fillMaxWidth(),
-                text = stringResource(R.string.game_menu_option_ime_magnifier_auto_show),
-                switch = ControlSettings.imeMagnifierAutoShow.state,
-                onSwitch = { ControlSettings.imeMagnifierAutoShow.save(it) },
-                color = color,
-                contentColor = contentColor,
-            )
-        }
-
-        item {
-            Spacer(modifier = Modifier.height(8.dp))
-        }
 
         //发送键值
         item {
@@ -664,32 +583,6 @@ private fun ControlMouse(
                 enabled = ControlSettings.mouseControlMode.state == MouseControlMode.SLIDE
             )
         }
-        //鼠标控制模式
-        item {
-            MenuListLayout(
-                modifier = Modifier.fillMaxWidth(),
-                title = stringResource(R.string.settings_control_mouse_control_mode_title),
-                items = MouseControlMode.entries,
-                currentItem = ControlSettings.mouseControlMode.state,
-                onItemChange = { ControlSettings.mouseControlMode.save(it) },
-                getItemText = { stringResource(it.nameRes) },
-                color = color,
-                contentColor = contentColor,
-            )
-        }
-        //阻止触摸虚拟鼠标输入
-        item {
-            MenuListLayout(
-                modifier = Modifier.fillMaxWidth(),
-                title = stringResource(R.string.settings_control_mouse_block_touch_title),
-                items = MouseTouchBlockMode.entries,
-                currentItem = ControlSettings.mouseTouchBlockMode.state,
-                onItemChange = { ControlSettings.mouseTouchBlockMode.save(it) },
-                getItemText = { stringResource(it.nameRes) },
-                color = color,
-                contentColor = contentColor,
-            )
-        }
         //虚拟鼠标大小
         item {
             MenuSliderLayout(
@@ -713,20 +606,6 @@ private fun ControlMouse(
                 valueRange = ControlSettings.cursorSensitivity.floatRange,
                 onValueChange = { ControlSettings.cursorSensitivity.updateState(it) },
                 onValueChangeFinished = { ControlSettings.cursorSensitivity.save(it) },
-                suffix = "%",
-                color = color,
-                contentColor = contentColor,
-            )
-        }
-        //抓获鼠标滑动灵敏度
-        item {
-            MenuSliderLayout(
-                modifier = Modifier.fillMaxWidth(),
-                title = stringResource(R.string.settings_control_mouse_capture_sensitivity_title),
-                value = ControlSettings.mouseCaptureSensitivity.state,
-                valueRange = ControlSettings.mouseCaptureSensitivity.floatRange,
-                onValueChange = { ControlSettings.mouseCaptureSensitivity.updateState(it) },
-                onValueChangeFinished = { ControlSettings.mouseCaptureSensitivity.save(it) },
                 suffix = "%",
                 color = color,
                 contentColor = contentColor,
