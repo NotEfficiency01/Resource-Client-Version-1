@@ -68,7 +68,7 @@ object LauncherSettings : SettingsRegistry() {
     /**
      * 持续型节日彩蛋效果
      */
-    val launcherFestivalEffects = boolSetting("launcherFestivalEffects", true)
+    val launcherFestivalEffects = boolSetting("launcherFestivalEffects", false)
 
     /**
      * 启用页面切换动画
@@ -78,7 +78,7 @@ object LauncherSettings : SettingsRegistry() {
     /**
      * 动画速度
      */
-    val launcherAnimateSpeedLevel = intSetting("launcherAnimateSpeedLevel", 10, 1..30)
+    val launcherAnimateSpeedLevel = intSetting("launcherAnimateSpeedLevel", 20, 1..30)
 
     /**
      * 主界面操作菜单的停泊侧
