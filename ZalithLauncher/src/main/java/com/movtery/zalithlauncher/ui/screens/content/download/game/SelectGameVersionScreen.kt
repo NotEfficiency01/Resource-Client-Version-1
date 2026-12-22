@@ -22,6 +22,8 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -302,31 +304,64 @@ private fun SelectGameVersionContent(
                     }
                 }
 
-                is VersionState.None -> {
-                    Column {
-                        VersionHeader(
+       is VersionState.None -> {
+                    Row(modifier = Modifier.fillMaxSize()) {
+                        Column(
                             modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 12.dp),
-                            versionFilter = viewModel.versionFilter,
-                            onVersionFilterChange = { viewModel.filterWith(it) },
-                            itemContainerColor = cardColor(),
-                            itemContentColor = onCardColor(),
-                            onRefreshClick = {
-                                viewModel.refresh(true)
-                            }
-                        )
+                                .fillMaxHeight()
+                                .width(142.dp)
+                                .verticalScroll(rememberScrollState())
+                                .padding(horizontal = 10.dp, vertical = 12.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            VersionTypeItem(
+                                selected = viewModel.versionFilter.release,
+                                onClick = {
+                                    viewModel.filterWith(viewModel.versionFilter.copy(release = viewModel.versionFilter.release.not()))
+                                },
+                                text = stringResource(R.string.download_game_type_release)
+                            )
+                            VersionTypeItem(
+                                selected = viewModel.versionFilter.snapshot,
+                                onClick = {
+                                    viewModel.filterWith(viewModel.versionFilter.copy(snapshot = viewModel.versionFilter.snapshot.not()))
+                                },
+                                text = stringResource(R.string.download_game_type_snapshot)
+                            )
+                            VersionTypeItem(
+                                selected = viewModel.versionFilter.old,
+                                onClick = {
+                                    viewModel.filterWith(viewModel.versionFilter.copy(old = viewModel.versionFilter.old.not()))
+                                },
+                                text = stringResource(R.string.download_game_type_old)
+                            )
+                        }
 
-                        VersionList(
-                            modifier = Modifier.weight(1f),
-                            versions = state.versions,
-                            onVersionSelect = onVersionSelect,
-                            openLink = { url ->
-                                eventViewModel.sendEvent(EventViewModel.Event.OpenLink(url))
-                            }
-                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            VersionHeader(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 12.dp),
+                                versionFilter = viewModel.versionFilter,
+                                onVersionFilterChange = { viewModel.filterWith(it) },
+                                itemContainerColor = cardColor(),
+                                itemContentColor = onCardColor(),
+                                onRefreshClick = {
+                                    viewModel.refresh(true)
+                                }
+                            )
+
+                            VersionList(
+                                modifier = Modifier.weight(1f),
+                                versions = state.versions,
+                                onVersionSelect = onVersionSelect,
+                                openLink = { url ->
+                                    eventViewModel.sendEvent(EventViewModel.Event.OpenLink(url))
+                                }
+                            )
+                        }
                     }
-                }
+       }         
             }
         }
     }
