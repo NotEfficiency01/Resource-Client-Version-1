@@ -412,35 +412,7 @@ private fun VersionHeader(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    //版本筛选条件
-                    VersionTypeItem(
-                        selected = versionFilter.release,
-                        onClick = {
-                            onVersionFilterChange(versionFilter.copy(release = versionFilter.release.not()))
-                        },
-                        text = stringResource(R.string.download_game_type_release)
-                    )
-                    VersionTypeItem(
-                        selected = versionFilter.snapshot,
-                        onClick = {
-                            onVersionFilterChange(versionFilter.copy(snapshot = versionFilter.snapshot.not()))
-                        },
-                        text = stringResource(R.string.download_game_type_snapshot)
-                    )
-                    VersionTypeItem(
-                        selected = versionFilter.aprilFools,
-                        onClick = {
-                            onVersionFilterChange(versionFilter.copy(aprilFools = versionFilter.aprilFools.not()))
-                        },
-                        text = stringResource(R.string.download_game_type_april_fools)
-                    )
-                    VersionTypeItem(
-                        selected = versionFilter.old,
-                        onClick = {
-                            onVersionFilterChange(versionFilter.copy(old = versionFilter.old.not()))
-                        },
-                        text = stringResource(R.string.download_game_type_old)
-                    )
+                    
                 }
 
                 //搜索、刷新
