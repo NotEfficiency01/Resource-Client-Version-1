@@ -264,7 +264,98 @@ fun LauncherScreen(
         }
     }
 }
+@Composable
+private fun ContentMenu(
+    isVisible: Boolean,
+    onLaunchGame: (Version) -> Unit,
+    onQuickPlayServer: (Version?, String) -> Unit,
+    onOpenVersionSettings: (Version) -> Unit,
+    openFileManager: () -> Unit,
+    toDownloadScreen: () -> Unit,
+    toSettingsScreen: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val ctx = rememberAnimatedContext(isVisible = isVisible)
+    val gridState = rememberCardGridState()
 
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(12.dp)
+            .animated(ctx),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            QuickMenuCard(
+                modifier = Modifier.weight(1f),
+                iconRes = R.drawable.ic_folder_filled,
+                label = "Files",
+                onClick = openFileManager
+            )
+            QuickMenuCard(
+                modifier = Modifier.weight(1f),
+                iconRes = R.drawable.ic_download_2_filled,
+                label = "Download",
+                onClick = toDownloadScreen
+            )
+            QuickMenuCard(
+                modifier = Modifier.weight(1f),
+                iconRes = R.drawable.ic_settings_filled,
+                label = "Settings",
+                onClick = toSettingsScreen
+            )
+        }
+
+        CompositionLocalProvider(
+            LocalHomeCardLauncher provides onLaunchGame,
+            LocalHomeCardVersionSettings provides onOpenVersionSettings,
+            LocalServerCardQuickPlay provides onQuickPlayServer
+        ) {
+            HomeGrid(
+                state = gridState,
+                isVisible = isVisible,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+            )
+        }
+    }
+}
+
+@Composable
+private fun QuickMenuCard(
+    iconRes: Int,
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    BackgroundCard(
+        modifier = modifier.height(74.dp),
+        shape = MaterialTheme.shapes.extraLarge,
+        onClick = onClick
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 20.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Icon(
+                modifier = Modifier.size(26.dp),
+                painter = painterResource(iconRes),
+                contentDescription = label
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.titleMedium
+            )
+        }
+    }
+}
 @Composable
 private fun ContentMenu(
     isVisible: Boolean,
@@ -307,8 +398,7 @@ private fun AccountAvatarRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        if (account != null) {
-            PlayerFace(
+        if (account != nu        PlayerFace(
                 modifier = Modifier.padding(horizontal = 4.dp),
                 account = account,
                 avatarSize = avatarSize,
