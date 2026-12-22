@@ -373,7 +373,8 @@ private fun AccountAvatarRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        if (account != nu        PlayerFace(
+        if (account != null) {
+         PlayerFace(
                 modifier = Modifier.padding(horizontal = 4.dp),
                 account = account,
                 avatarSize = avatarSize,
