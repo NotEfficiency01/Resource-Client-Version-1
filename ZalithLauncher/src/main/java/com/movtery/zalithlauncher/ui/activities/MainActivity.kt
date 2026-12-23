@@ -30,6 +30,7 @@ import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -407,10 +408,29 @@ class MainActivity : BaseAppCompatActivity() {
                     val flow = launchFlow
                     if (flow != null) {
                         val launchTasks by flow.tasksFlow.collectAsStateWithLifecycle()
-                        TitleTaskFlowDialog(
-                            title = stringResource(R.string.main_launch_game),
-                            tasks = launchTasks,
-                            onCancel = {
+                        val taskProgress = launchTasks.map { t ->
+                            androidx.compose.runtime.key(t.task.id) {
+                                val stage by t.task.stage.collectAsStateWithLifecycle()
+                                val prog by t.task.progress.collectAsStateWithLifecycle()
+                                when (stage) {
+                                    com.movtery.zalithlauncher.coroutine.TaskStage.COMPLETED -> 1f
+                                    com.movtery.zalithlauncher.coroutine.TaskStage.RUNNING -> if (prog >= 0f) prog else 0.5f
+                                    com.movtery.zalithlauncher.coroutine.TaskStage.PREPARING -> 0f
+                                }
+                            }
+                        }
+                        val progressFraction = if (taskProgress.isEmpty()) 0f else (taskProgress.sum() / taskProgress.size).coerceIn(0f, 1f)
+                        val percent = (progressFraction * 100f).toInt()
+                        SimpleAlertDialog(
+                            title = "Launching... $percent%",
+                            text = {
+                                androidx.compose.material3.LinearProgressIndicator(
+                                    progress = { progressFraction },
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            },
+                            confirmText = stringResource(R.string.generic_cancel),
+                            onDismiss = {
                                 launchGameViewModel.cancel()
                             }
                         )
