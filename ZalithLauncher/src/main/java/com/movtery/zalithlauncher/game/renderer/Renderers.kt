@@ -52,10 +52,8 @@ object Renderers {
             NGGL4ESRenderer,
             GL4ESRenderer,
             KopperZinkRenderer,
-            MobileGluesRenderer,
-            VirGLRenderer,
-            FreedrenoRenderer,
-            PanfrostRenderer
+            MobileGluesRenderer
+        )
         )
     }
 
