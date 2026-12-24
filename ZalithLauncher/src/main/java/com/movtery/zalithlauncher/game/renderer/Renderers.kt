@@ -53,8 +53,7 @@ object Renderers {
             GL4ESRenderer,
             KopperZinkRenderer,
             MobileGluesRenderer
-        )
-        )
+      )
     }
 
     /**
