@@ -272,7 +272,8 @@ private fun <E: TitledNavKey> TopBar(
         LocalContentColor provides contentColor
     ) {
         ConstraintLayout(modifier = modifier) {
-            val (backCenter, title, endButtons) = createRefs()
+            val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
+            val (backCenter, title, centerLinks, endButtons) = createRefs()
 
             val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
 
@@ -368,6 +369,44 @@ private fun <E: TitledNavKey> TopBar(
                         softWrap = softWarp,
                         maxLines = maxLines
                     )
+                }
+            }
+
+            if (inLauncherScreen) {
+                Row(
+                    modifier = Modifier.constrainAs(centerLinks) {
+                        top.linkTo(parent.top)
+                        bottom.linkTo(parent.bottom)
+                        start.linkTo(title.end, margin = 16.dp)
+                        end.linkTo(endButtons.start, margin = 16.dp)
+                    },
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Surface(
+                        onClick = { runCatching { uriHandler.openUri("https://YOUR-WIKI-LINK") } },
+                        shape = MaterialTheme.shapes.extraLarge,
+                        color = MaterialTheme.colorScheme.secondaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                    ) {
+                        Text(
+                            text = "WIKI",
+                            style = MaterialTheme.typography.labelLarge,
+                            modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
+                        )
+                    }
+                    Surface(
+                        onClick = { runCatching { uriHandler.openUri("https://discord.gg/YOUR-INVITE") } },
+                        shape = MaterialTheme.shapes.extraLarge,
+                        color = MaterialTheme.colorScheme.secondaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                    ) {
+                        Text(
+                            text = "Discord",
+                            style = MaterialTheme.typography.labelLarge,
+                            modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
+                        )
+                    }
                 }
             }
 
