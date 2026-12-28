@@ -365,6 +365,7 @@ private fun <E: TitledNavKey> TopBar(
             }
 
             if (inLauncherScreen) {
+                val context = androidx.compose.ui.platform.LocalContext.current
                 Row(
                     modifier = Modifier.constrainAs(centerLinks) {
                         top.linkTo(parent.top)
@@ -376,7 +377,13 @@ private fun <E: TitledNavKey> TopBar(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Surface(
-                        onClick = { runCatching { uriHandler.openUri("https://YOUR-WIKI-LINK") } },
+                        onClick = {
+                            android.widget.Toast.makeText(
+                                context,
+                                "Wiki coming soon...",
+                                android.widget.Toast.LENGTH_SHORT
+                            ).show()
+                        },
                         shape = MaterialTheme.shapes.extraLarge,
                         color = MaterialTheme.colorScheme.secondaryContainer,
                         contentColor = MaterialTheme.colorScheme.onSecondaryContainer
@@ -388,7 +395,7 @@ private fun <E: TitledNavKey> TopBar(
                         )
                     }
                     Surface(
-                        onClick = { runCatching { uriHandler.openUri("https://discord.gg/YOUR-INVITE") } },
+                        onClick = { runCatching { uriHandler.openUri("https://discord.gg/yHxPpNRZzg") } },
                         shape = MaterialTheme.shapes.extraLarge,
                         color = MaterialTheme.colorScheme.secondaryContainer,
                         contentColor = MaterialTheme.colorScheme.onSecondaryContainer
@@ -401,7 +408,6 @@ private fun <E: TitledNavKey> TopBar(
                     }
                 }
             }
-
             Row(
                 modifier = Modifier
                     .constrainAs(endButtons) {
