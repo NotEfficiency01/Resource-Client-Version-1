@@ -1,4 +1,4 @@
-﻿/*
+/*
  * Zalith Launcher 2
  * Copyright (C) 2025-2026 MovTery <movtery228@qq.com> and contributors
  *
@@ -285,24 +285,24 @@ private fun ContentMenu(
             .animated(ctx),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Row(
+        Column(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             QuickMenuCard(
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.fillMaxWidth(),
                 iconRes = R.drawable.ic_folder_filled,
                 label = "Files",
                 onClick = openFileManager
             )
             QuickMenuCard(
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.fillMaxWidth(),
                 iconRes = R.drawable.ic_download_2_filled,
                 label = "Download",
                 onClick = toDownloadScreen
             )
             QuickMenuCard(
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.fillMaxWidth(),
                 iconRes = R.drawable.ic_settings_filled,
                 label = "Settings",
                 onClick = toSettingsScreen
@@ -333,7 +333,7 @@ private fun QuickMenuCard(
     modifier: Modifier = Modifier,
 ) {
     BackgroundCard(
-        modifier = modifier.height(74.dp),
+        modifier = modifier.height(60.dp),
         shape = MaterialTheme.shapes.extraLarge,
         onClick = onClick
     ) {
