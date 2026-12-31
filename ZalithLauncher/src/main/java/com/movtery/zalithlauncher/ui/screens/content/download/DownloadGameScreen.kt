@@ -180,7 +180,8 @@ fun DownloadGameScreen(
     downloadScreenKey: TitledNavKey?,
     downloadGameScreenKey: TitledNavKey?,
     onCurrentKeyChange: (TitledNavKey?) -> Unit,
-    eventViewModel: EventViewModel
+eventViewModel: EventViewModel,
+    onOpenInstance: (com.movtery.zalithlauncher.game.version.installed.Version) -> Unit = {}
 ) {
     val viewModel: GameDownloadViewModel = rememberGameDownloadViewModel(key)
 
@@ -210,7 +211,8 @@ fun DownloadGameScreen(
         onCancel = {
             viewModel.cancel()
             eventViewModel.sendKeepScreen(false)
-        }
+        },
+        onOpenInstance = onOpenInstance
     )
 
     if (backStack.isNotEmpty()) {
