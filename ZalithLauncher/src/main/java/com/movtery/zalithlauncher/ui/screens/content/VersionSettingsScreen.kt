@@ -18,13 +18,14 @@
 
 package com.movtery.zalithlauncher.ui.screens.content
 
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -32,6 +33,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -51,7 +53,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavBackStack
@@ -71,8 +72,6 @@ import com.movtery.zalithlauncher.ui.screens.NestedNavDisplay
 import com.movtery.zalithlauncher.ui.screens.NestedNavKey
 import com.movtery.zalithlauncher.ui.screens.NormalNavKey
 import com.movtery.zalithlauncher.ui.screens.TitledNavKey
-import com.movtery.zalithlauncher.ui.screens.content.elements.CategoryIcon
-import com.movtery.zalithlauncher.ui.screens.content.elements.CategoryItem
 import com.movtery.zalithlauncher.ui.screens.content.elements.VersionIconImage
 import com.movtery.zalithlauncher.ui.screens.content.versions.ModifyVersionScreen
 import com.movtery.zalithlauncher.ui.screens.content.versions.ModsManagerScreen
@@ -96,6 +95,21 @@ import com.movtery.zalithlauncher.viewmodel.sendToast
 
 private val InstanceGreen = Color(0xFF1BD96A)
 private val InstanceGreenText = Color(0xFF0E9E4B)
+
+private data class InstanceTabItem(
+    val key: TitledNavKey,
+    val iconRes: Int,
+    val label: String,
+    val division: Boolean = false
+)
+
+private val instanceTabs = listOf(
+    InstanceTabItem(NormalNavKey.Versions.OverView, R.drawable.ic_dashboard_outlined, "Dashboard"),
+    InstanceTabItem(NormalNavKey.Versions.Config, R.drawable.ic_settings_filled, "Settings"),
+    InstanceTabItem(NormalNavKey.Versions.ModsManager, R.drawable.ic_extension_outlined, "Browse Mods", division = true),
+    InstanceTabItem(NormalNavKey.Versions.ResourcePackManager, R.drawable.ic_format_paint_outlined, "Resource Packs"),
+    InstanceTabItem(NormalNavKey.Versions.ShadersManager, R.drawable.ic_lightbulb, "Shader Packs"),
+)
 
 @Composable
 fun VersionSettingsScreen(
@@ -138,46 +152,59 @@ fun VersionSettingsScreen(
                     }
                 )
 
-                TabMenu(
-                    isVisible = isVisible,
-                    backStack = key.backStack,
-                    versionsScreenKey = key.currentKey,
-                    modifier = Modifier.fillMaxWidth()
-                )
-
                 HorizontalDivider(
                     modifier = Modifier
                         .fillMaxWidth()
                         .alpha(0.25f)
                 )
 
-                NavigationUI(
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .weight(1f),
-                    key = key,
-                    modifyViewModel = modifyViewModel,
-                    backScreenViewModel = backScreenViewModel,
-                    versionsScreenKey = key.currentKey,
-                    onCurrentKeyChange = { newKey ->
-                        key.currentKey = newKey
-                    },
-                    backToMainScreen = backToMainScreen,
-                    onExport = onExportModpack,
-                    version = key.version,
-                    onModify = { payload ->
-                        if (modifyViewModel.installOperation !is ModifyOperation.None) {
-                            return@NavigationUI
-                        }
-                        if (!NotificationManager.checkNotificationEnabled(context)) {
-                            modifyViewModel.installOperation = ModifyOperation.WarningForNotification(payload)
-                        } else {
-                            modifyViewModel.installOperation = ModifyOperation.Confirm(payload)
-                        }
-                    },
-                    eventViewModel = eventViewModel,
-                    submitError = submitError
-                )
+                        .weight(1f)
+                ) {
+                    InstanceSidebar(
+                        isVisible = isVisible,
+                        backStack = key.backStack,
+                        versionsScreenKey = key.currentKey,
+                        modifier = Modifier.fillMaxHeight()
+                    )
+
+                    Box(
+                        modifier = Modifier
+                            .width(1.dp)
+                            .fillMaxHeight()
+                            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f))
+                    )
+
+                    NavigationUI(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight(),
+                        key = key,
+                        modifyViewModel = modifyViewModel,
+                        backScreenViewModel = backScreenViewModel,
+                        versionsScreenKey = key.currentKey,
+                        onCurrentKeyChange = { newKey ->
+                            key.currentKey = newKey
+                        },
+                        backToMainScreen = backToMainScreen,
+                        onExport = onExportModpack,
+                        version = key.version,
+                        onModify = { payload ->
+                            if (modifyViewModel.installOperation !is ModifyOperation.None) {
+                                return@NavigationUI
+                            }
+                            if (!NotificationManager.checkNotificationEnabled(context)) {
+                                modifyViewModel.installOperation = ModifyOperation.WarningForNotification(payload)
+                            } else {
+                                modifyViewModel.installOperation = ModifyOperation.Confirm(payload)
+                            }
+                        },
+                        eventViewModel = eventViewModel,
+                        submitError = submitError
+                    )
+                }
             }
         }
     }
@@ -261,16 +288,8 @@ private fun InstanceHeader(
     }
 }
 
-private val settingItems = listOf(
-    CategoryItem(NormalNavKey.Versions.ModsManager, { CategoryIcon(R.drawable.ic_extension_outlined, R.string.mods_manage) }, R.string.mods_manage),
-    CategoryItem(NormalNavKey.Versions.ResourcePackManager, { CategoryIcon(R.drawable.ic_format_paint_outlined, R.string.resource_pack_manage) }, R.string.resource_pack_manage),
-    CategoryItem(NormalNavKey.Versions.ShadersManager, { CategoryIcon(R.drawable.ic_lightbulb, R.string.shader_pack_manage) }, R.string.shader_pack_manage),
-    CategoryItem(NormalNavKey.Versions.OverView, { CategoryIcon(R.drawable.ic_dashboard_outlined, R.string.versions_settings_overview) }, R.string.versions_settings_overview),
-    CategoryItem(NormalNavKey.Versions.Config, { CategoryIcon(R.drawable.ic_build_outlined, R.string.versions_settings_config) }, R.string.versions_settings_config),
-)
-
 @Composable
-private fun TabMenu(
+private fun InstanceSidebar(
     isVisible: Boolean,
     backStack: NavBackStack<TitledNavKey>,
     versionsScreenKey: TitledNavKey?,
@@ -279,29 +298,46 @@ private fun TabMenu(
     val ctx = rememberAnimatedContext(isVisible = isVisible)
     val scrollState = rememberScrollState()
 
-    Row(
+    Column(
         modifier = modifier
-            .horizontalScroll(scrollState)
-            .padding(horizontal = 12.dp, vertical = 6.dp)
+            .width(172.dp)
+            .verticalScroll(scrollState)
+            .padding(horizontal = 10.dp, vertical = 10.dp)
             .animated(ctx, from = AnimatedDirection.Left),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically
+        verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        settingItems.forEach { item ->
+        instanceTabs.forEach { item ->
+            if (item.division) {
+                HorizontalDivider(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 4.dp)
+                        .alpha(0.3f)
+                )
+            }
+
             val selected = versionsScreenKey === item.key
             Surface(
+                modifier = Modifier.fillMaxWidth(),
                 onClick = { backStack.navigateOnce(item.key) },
-                shape = RoundedCornerShape(50),
+                shape = RoundedCornerShape(12.dp),
                 color = if (selected) InstanceGreen.copy(alpha = 0.2f) else Color.Transparent,
                 contentColor = if (selected) InstanceGreenText else MaterialTheme.colorScheme.onSurface
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
+                    Icon(
+                        painter = painterResource(item.iconRes),
+                        contentDescription = item.label,
+                        modifier = Modifier.size(20.dp)
+                    )
                     Text(
-                        text = stringResource(item.textRes),
+                        text = item.label,
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                         maxLines = 1
