@@ -298,6 +298,7 @@ private fun InstanceSidebar(
     isVisible: Boolean,
     backStack: NavBackStack<TitledNavKey>,
     versionsScreenKey: TitledNavKey?,
+    onBrowseMods: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val ctx = rememberAnimatedContext(isVisible = isVisible)
@@ -321,14 +322,13 @@ private fun InstanceSidebar(
                 )
             }
 
-            val selected = versionsScreenKey === item.key
+            val isBrowseMods = item.label == "Browse Mods"
+            val selected = !isBrowseMods && versionsScreenKey === item.key
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                onClick = { backStack.navigateOnce(item.key) },
-                shape = RoundedCornerShape(12.dp),
-                color = if (selected) InstanceGreen.copy(alpha = 0.2f) else Color.Transparent,
-                contentColor = if (selected) InstanceGreenText else MaterialTheme.colorScheme.onSurface
-            ) {
+                onClick = {
+                    if (isBrowseMods) onBrowseMods() else backStack.navigateOnce(item.key)
+                },
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
