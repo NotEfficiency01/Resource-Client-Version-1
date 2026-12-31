@@ -55,7 +55,7 @@ sealed interface NestedNavKey {
         androidText(R.string.page_title_version_manage)
     ) {
         init {
-            backStack.addIfEmpty(NormalNavKey.Versions.ModsManager)
+            backStack.addIfEmpty(NormalNavKey.Versions.OverView)
         }
     }
     /** 导出整合包屏幕 */
