@@ -294,7 +294,8 @@ private fun GameInstallOperation(
     updateOperation: (GameInstallOperation) -> Unit = {},
     installer: GameInstaller?,
     onInstall: (GameDownloadInfo) -> Unit,
-    onCancel: () -> Unit
+    onCancel: () -> Unit,
+    onOpenInstance: (com.movtery.zalithlauncher.game.version.installed.Version) -> Unit = {}
 ) {
     when (gameInstallOperation) {
         is GameInstallOperation.None -> {}
