@@ -104,7 +104,8 @@ private data class InstanceTabItem(
 )
 
 private val instanceTabs = listOf(
-    InstanceTabItem(NormalNavKey.Versions.OverView, R.drawable.ic_dashboard_outlined, "Dashboard"),
+    InstanceTabItem(NormalNavKey.Versions.ModsManager, R.drawable.ic_dashboard_outlined, "Dashboard"),
+    InstanceTabItem(NormalNavKey.Versions.OverView, R.drawable.ic_folder_filled, "Manage"),
     InstanceTabItem(NormalNavKey.Versions.Config, R.drawable.ic_settings_filled, "Settings"),
     InstanceTabItem(NormalNavKey.Versions.ModsManager, R.drawable.ic_extension_outlined, "Browse Mods", division = true),
     InstanceTabItem(NormalNavKey.Versions.ResourcePackManager, R.drawable.ic_format_paint_outlined, "Resource Packs"),
