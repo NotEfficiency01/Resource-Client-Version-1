@@ -241,7 +241,14 @@ private fun NavigationUI(
                         onCurrentKeyChange = { newKey ->
                             backScreenViewModel.downloadGameScreen.currentKey = newKey
                         },
-                        eventViewModel = eventViewModel
+                        eventViewModel = eventViewModel,
+                        onOpenInstance = { version ->
+                            backScreenViewModel.mainScreen.removeAndNavigateTo(
+                                remove = NestedNavKey.VersionSettings::class,
+                                screenKey = NestedNavKey.VersionSettings(version),
+                                useClassEquality = true
+                            )
+                        }
                     )
                 }
                 entry<NestedNavKey.DownloadModPack> { key ->
