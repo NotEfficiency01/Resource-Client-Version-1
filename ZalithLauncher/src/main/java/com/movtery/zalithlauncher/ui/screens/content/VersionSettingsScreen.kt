@@ -168,9 +168,13 @@ fun VersionSettingsScreen(
                         isVisible = isVisible,
                         backStack = key.backStack,
                         versionsScreenKey = key.currentKey,
+                        onBrowseMods = {
+                            backScreenViewModel.navigateToDownload(
+                                targetScreen = backScreenViewModel.downloadModScreen
+                            )
+                        },
                         modifier = Modifier.fillMaxHeight()
                     )
-
                     Box(
                         modifier = Modifier
                             .width(1.dp)
