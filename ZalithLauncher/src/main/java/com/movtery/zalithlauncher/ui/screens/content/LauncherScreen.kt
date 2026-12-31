@@ -276,7 +276,6 @@ private fun ContentMenu(
     modifier: Modifier = Modifier,
 ) {
     val ctx = rememberAnimatedContext(isVisible = isVisible)
-    val gridState = rememberCardGridState()
 
     Column(
         modifier = modifier
@@ -285,43 +284,33 @@ private fun ContentMenu(
             .animated(ctx),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            QuickMenuCard(
-                modifier = Modifier.fillMaxWidth(),
-                iconRes = R.drawable.ic_folder_filled,
-                label = "Files",
-                onClick = openFileManager
-            )
-            QuickMenuCard(
-                modifier = Modifier.fillMaxWidth(),
-                iconRes = R.drawable.ic_download_2_filled,
-                label = "Download",
-                onClick = toDownloadScreen
-            )
-            QuickMenuCard(
-                modifier = Modifier.fillMaxWidth(),
-                iconRes = R.drawable.ic_settings_filled,
-                label = "Settings",
-                onClick = toSettingsScreen
-            )
-        }
-
-        CompositionLocalProvider(
-            LocalHomeCardLauncher provides onLaunchGame,
-            LocalHomeCardVersionSettings provides onOpenVersionSettings,
-            LocalServerCardQuickPlay provides onQuickPlayServer
-        ) {
-            HomeGrid(
-                state = gridState,
-                isVisible = isVisible,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-            )
-        }
+        QuickMenuCard(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f),
+            iconRes = R.drawable.ic_settings_filled,
+            label = "Settings",
+            subtitle = "Video, controls & launcher settings",
+            onClick = toSettingsScreen
+        )
+        QuickMenuCard(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f),
+            iconRes = R.drawable.ic_extension_outlined,
+            label = "Mods",
+            subtitle = "Install mods, packs, shaders & versions",
+            onClick = toDownloadScreen
+        )
+        QuickMenuCard(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f),
+            iconRes = R.drawable.ic_folder_filled,
+            label = "Files",
+            subtitle = "Open .minecraft/versions folder",
+            onClick = openFileManager
+        )
     }
 }
 
@@ -329,34 +318,62 @@ private fun ContentMenu(
 private fun QuickMenuCard(
     iconRes: Int,
     label: String,
+    subtitle: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     BackgroundCard(
-        modifier = modifier.height(60.dp),
+        modifier = modifier,
         shape = MaterialTheme.shapes.extraLarge,
         onClick = onClick
     ) {
         Row(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 20.dp),
+                .padding(horizontal = 24.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp)
+            horizontalArrangement = Arrangement.spacedBy(20.dp)
         ) {
+            androidx.compose.material3.Surface(
+                shape = MaterialTheme.shapes.large,
+                color = MaterialTheme.colorScheme.secondaryContainer,
+                contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+            ) {
+                Icon(
+                    modifier = Modifier
+                        .padding(14.dp)
+                        .size(30.dp),
+                    painter = painterResource(iconRes),
+                    contentDescription = label
+                )
+            }
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                    maxLines = 1
+                )
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.alpha(0.75f),
+                    maxLines = 1
+                )
+            }
             Icon(
-                modifier = Modifier.size(26.dp),
-                painter = painterResource(iconRes),
-                contentDescription = label
-            )
-            Text(
-                text = label,
-                style = MaterialTheme.typography.titleMedium
+                modifier = Modifier
+                    .size(28.dp)
+                    .alpha(0.6f),
+                painter = painterResource(R.drawable.ic_arrow_right_rounded),
+                contentDescription = null
             )
         }
     }
 }
-
 @Composable
 private fun AccountAvatarRow(
     modifier: Modifier = Modifier,
