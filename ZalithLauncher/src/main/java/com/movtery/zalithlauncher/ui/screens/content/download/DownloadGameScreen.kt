@@ -93,7 +93,7 @@ private sealed interface GameInstallOperation {
     /** 游戏安装出现异常 */
     data class Error(val th: Throwable) : GameInstallOperation
     /** 游戏已成功安装 */
-    data object Success : GameInstallOperation
+    data class Success(val versionName: String) : GameInstallOperation
 }
 
 private class GameDownloadViewModel: ViewModel() {
@@ -127,7 +127,7 @@ private class GameDownloadViewModel: ViewModel() {
                 onInstalled = { version ->
                     installer = null
                     VersionsManager.refresh("[DownloadGame] GameInstaller.onInstalled", version)
-                    installOperation = GameInstallOperation.Success
+                    installOperation = GameInstallOperation.Success(version)
                     refreshVersionNameCheck()
                     onStop()
                 },
