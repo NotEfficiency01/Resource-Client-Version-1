@@ -392,11 +392,19 @@ private fun GameInstallOperation(
             )
         }
         is GameInstallOperation.Success -> {
-            SimpleAlertDialog(
-                title = stringResource(R.string.download_install_success_title),
-                text = stringResource(R.string.download_install_success_message)
-            ) {
+            val versionName = gameInstallOperation.versionName
+            LaunchedEffect(versionName) {
+                VersionsManager.waitForRefresh()
+                var installed = VersionsManager.versions.value.find { it.getVersionName() == versionName }
+                if (installed == null) {
+                    kotlinx.coroutines.delay(250)
+                    VersionsManager.waitForRefresh()
+                    installed = VersionsManager.versions.value.find { it.getVersionName() == versionName }
+                }
                 updateOperation(GameInstallOperation.None)
+                if (installed != null) {
+                    onOpenInstance(installed)
+                }
             }
         }
     }
