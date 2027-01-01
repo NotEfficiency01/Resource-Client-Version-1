@@ -175,6 +175,7 @@ fun VersionSettingsScreen(
                         },
                         modifier = Modifier.fillMaxHeight()
                     )
+
                     Box(
                         modifier = Modifier
                             .width(1.dp)
@@ -329,6 +330,10 @@ private fun InstanceSidebar(
                 onClick = {
                     if (isBrowseMods) onBrowseMods() else backStack.navigateOnce(item.key)
                 },
+                shape = RoundedCornerShape(12.dp),
+                color = if (selected) InstanceGreen.copy(alpha = 0.2f) else Color.Transparent,
+                contentColor = if (selected) InstanceGreenText else MaterialTheme.colorScheme.onSurface
+            ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
